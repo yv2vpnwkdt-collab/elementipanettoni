@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elementi — Panettoni Artigianali | Prenotazione</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#180509',
+                        bordeaux: '#2D0A12',
+                        burgundy: '#45101C',
+                        cream: '#FAF4EA',
+                        sand: '#E4D5C3',
+                        gold: '#D49B27',
+                        amberGold: '#E8B84B',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #180509;
+            color: #FAF4EA;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .card-surface {
+            background: linear-gradient(155deg, #2D0A12 0%, #1F060C 100%);
+            border: 1px solid rgba(212, 155, 39, 0.24);
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #E8B84B 0%, #D49B27 100%);
+            color: #180509;
+            transition: all 0.2s ease;
+        }
+        .gold-btn:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .gold-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-gold selection:text-obsidian">
+
+    <!-- TOAST NOTIFICHE -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- HEADER CON BRAND ELEMENTI (E MAIUSCOLA, SENZA LOGO GRAFICO) -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-obsidian/90 border-b border-gold/20">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <a href="#top" onclick="resetToBookingView(event)" class="flex items-center gap-3 group">
+                <span class="font-serif text-2xl sm:text-3xl font-bold tracking-wide text-cream group-hover:text-gold transition">
+                    <span class="text-gold">E</span>lementi
+                </span>
+                <span class="h-5 w-px bg-gold/30"></span>
+                <span class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-gold font-semibold">Panettoni Artigianali</span>
+            </a>
+
+            <div class="flex items-center gap-2 text-xs">
+                <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-bordeaux border border-gold/25 text-sand">
+                    Formato unico <strong class="text-gold">750 g</strong>
+                </span>
+                <a href="#modulo-prenotazione" class="px-3.5 py-1.5 rounded-full bg-gold text-obsidian font-bold shadow-sm hover:brightness-105 transition">
+                    Prenota Ora
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main id="top" class="flex-1 max-w-4xl w-full mx-auto px-4 py-7 space-y-8">
+
+        <!-- HERO INTRODUTTIVO -->
+        <section class="text-center max-w-2xl mx-auto space-y-4">
+            <p class="text-[11px] uppercase tracking-[0.26em] text-gold font-semibold">Edizione Limitata delle Feste</p>
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-cream leading-tight">
+                I Panettoni Artigianali di <span class="text-gold">E</span>lementi
+            </h1>
+            <p class="text-sm sm:text-base text-sand/90 leading-relaxed">
+                Impastati artigianalmente con lievito madre e materie prime selezionate nel formato unico da 750 grammi.
+            </p>
+
+            <!-- AVVISO SORPRESE NELLA SCATOLA -->
+            <div class="card-surface rounded-2xl p-4 sm:px-5 sm:py-4 border border-gold/40 shadow-lg text-left sm:text-center flex flex-col sm:flex-row items-center justify-center gap-3">
+                <span class="text-2xl shrink-0" aria-hidden="true">🎁</span>
+                <p class="text-xs sm:text-sm text-cream leading-relaxed">
+                    All'interno della scatola di ogni panettone troverete delle piccole sorprese firmate <strong class="text-gold">Elementi</strong>, come gift card, buoni regalo e tanti altri premi da scoprire.
+                </p>
+            </div>
+        </section>
+
+        <!-- BOX DI CONFERMA PRENOTAZIONE (MOSTRATO DOPO L'INVIO DELL'ORDINE) -->
+        <section id="order-confirmation-section" class="hidden card-surface rounded-3xl p-6 sm:p-7 border-2 border-emerald-400/70 shadow-2xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gold/20">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300 shrink-0">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="inline-block text-[10px] uppercase tracking-[0.2em] text-emerald-300 font-bold">Prenotazione Registrata</span>
+                        <h2 class="font-serif text-xl sm:text-2xl font-bold text-cream">Grazie, il tuo panettone è prenotato!</h2>
+                    </div>
+                </div>
+                <div class="bg-obsidian/80 border border-gold/30 rounded-2xl px-4 py-2 text-left sm:text-right">
+                    <span class="block text-[10px] uppercase tracking-widest text-sand/70">Codice Prenotazione</span>
+                    <span id="confirm-order-code" class="font-mono text-base font-bold text-gold">#PAN-000</span>
+                </div>
+            </div>
+
+            <div id="confirm-order-details" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <!-- Popolato dinamicamente via JS -->
+            </div>
+
+            <div class="bg-obsidian/70 border border-gold/20 rounded-2xl p-3.5 text-xs text-sand/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p>
+                    Pagamento comodo <strong class="text-cream">al ritiro nella sede selezionata</strong>.
+                </p>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="copyConfirmationSummary()" class="px-3.5 py-2 rounded-xl bg-bordeaux hover:bg-burgundy border border-gold/35 text-gold font-semibold transition">
+                        Copia Riepilogo
+                    </button>
+                    <button type="button" onclick="startNewBooking()" class="px-3.5 py-2 rounded-xl gold-btn font-bold">
+                        Nuova Prenotazione
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRIGLIA PRINCIPALE: CATALOGO + MODULO PRENOTAZIONE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- COLONNA SINISTRA: I 3 GUSTI DA 750G -->
+            <section class="lg:col-span-7 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-serif text-xl font-bold text-cream">1. Scegli i tuoi Panettoni</h2>
+                    <span class="text-xs text-gold font-medium">Pezzatura 750 g</span>
+                </div>
+
+                <div id="catalog-list" class="space-y-3.5">
+                    <!-- Generato da renderCatalog() -->
+                </div>
+            </section>
+
+            <!-- COLONNA DESTRA: RIEPILOGO, SEDE & DATI CLIENTE -->
+            <section id="modulo-prenotazione" class="lg:col-span-5 card-surface rounded-3xl p-5 sm:p-6 space-y-5 shadow-xl">
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-cream">2. Completa la Prenotazione</h2>
+                    <p class="text-xs text-sand/80 mt-0.5">Pagamento al ritiro in sede</p>
+                </div>
+
+                <!-- Riepilogo Carrello -->
+                <div class="bg-obsidian/75 rounded-2xl p-4 border border-gold/20 space-y-2.5">
+                    <div id="cart-items-summary" class="space-y-1.5 text-xs text-sand/80">
+                        <p class="italic text-sand/60">Nessun panettone selezionato. Usa i tasti + accanto ai gusti.</p>
+                    </div>
+                    <div class="pt-2.5 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-xs uppercase tracking-wider text-sand">Totale al ritiro</span>
+                        <span id="cart-total-price" class="font-serif text-xl font-bold text-gold">€ 0</span>
+                    </div>
+                </div>
+
+                <!-- Form Prenotazione -->
+                <form id="booking-form" onsubmit="submitPanettoneOrder(event)" class="space-y-4">
+
+                    <!-- Scelta Sede -->
+                    <div>
+                        <label class="block text-xs font-semibold text-sand mb-1.5">Sede di Ritiro *</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="location" value="mugello" checked class="peer sr-only">
+                                <div class="p-3 rounded-2xl bg-obsidian border border-gold/25 peer-checked:border-gold peer-checked:bg-burgundy/60 transition text-center">
+                                    <p class="text-xs font-bold text-cream">Elementi Mugello</p>
+                                    <p class="text-[11px] text-gold mt-0.5">351 6858588</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="location" value="prato" class="peer sr-only">
+                                <div class="p-3 rounded-2xl bg-obsidian border border-gold/25 peer-checked:border-gold peer-checked:bg-burgundy/60 transition text-center">
+                                    <p class="text-xs font-bold text-cream">Elementi Prato</p>
+                                    <p class="text-[11px] text-gold mt-0.5">331 3933068</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Nome e Cognome -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="customer-first-name" class="block text-xs font-semibold text-sand mb-1">Nome *</label>
+                            <input type="text" id="customer-first-name" placeholder="Es. Giulia" required
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold/30 text-cream text-sm focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label for="customer-last-name" class="block text-xs font-semibold text-sand mb-1">Cognome *</label>
+                            <input type="text" id="customer-last-name" placeholder="Es. Bianchi" required
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold/30 text-cream text-sm focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+
+                    <!-- Telefono & Email -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="customer-phone" class="block text-xs font-semibold text-sand mb-1">Cellulare *</label>
+                            <input type="tel" id="customer-phone" placeholder="Es. 333 1234567" required
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold/30 text-cream text-sm focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label for="customer-email" class="block text-xs font-semibold text-sand mb-1">Email (opzionale)</label>
+                            <input type="email" id="customer-email" placeholder="nome@email.it"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold/30 text-cream text-sm focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+
+                    <!-- Note aggiuntive -->
+                    <div>
+                        <label for="customer-notes" class="block text-xs font-semibold text-sand mb-1">Note (opzionale)</label>
+                        <input type="text" id="customer-notes" placeholder="Es. Confezione regalo, allergie..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold/30 text-cream text-sm focus:outline-none focus:border-gold">
+                    </div>
+
+                    <!-- Pulsante Conferma -->
+                    <button type="submit" id="btn-submit-order" class="w-full py-3.5 rounded-2xl gold-btn font-bold text-sm shadow-lg">
+                        Conferma Prenotazione (Paga al Ritiro)
+                    </button>
+                </form>
+
+                <!-- Pannello Discreto Configurazione / Test Invio Email -->
+                <div class="pt-3 border-t border-white/10">
+                    <button type="button" onclick="toggleEmailDiagnostics()" class="text-[11px] text-sand/60 hover:text-gold flex items-center gap-1.5 transition">
+                        <span>✉️</span>
+                        <span>Notifiche ordine: <strong class="text-sand/85">ciao@elementirestaurant.it</strong> • Configura / Testa invio</span>
+                    </button>
+
+                    <div id="email-diagnostics-panel" class="hidden mt-3 p-3.5 rounded-2xl bg-obsidian/90 border border-gold/25 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sand/80">Destinatario:</span>
+                            <input type="email" id="diag-recipient-email" value="ciao@elementirestaurant.it"
+                                class="px-2.5 py-1 rounded-lg bg-bordeaux border border-gold/30 text-cream text-xs w-52 focus:outline-none focus:border-gold">
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="flex items-center gap-2 cursor-pointer text-sand/90">
+                                <input type="checkbox" id="diag-email-enabled" checked class="accent-gold">
+                                <span>Invia email automatica ad ogni ordine</span>
+                            </label>
+                            <button type="button" onclick="sendTestEmail()" class="px-3 py-1.5 rounded-lg bg-bordeaux hover:bg-burgundy border border-gold/40 text-gold font-semibold">
+                                Invia email di test
+                            </button>
+                        </div>
+                        <p id="diag-status-text" class="text-[11px] text-sand/75 leading-relaxed">
+                            Nota: al primo invio FormSubmit invia una email di attivazione a ciao@elementirestaurant.it (controlla anche Spam).
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- IFRAME E FORM NASCOSTI PER INVIO EMAIL SENZA BLOCCHI CORS -->
+    <iframe name="formsubmit_hidden_frame" id="formsubmit_hidden_frame" class="hidden" title="Invio notifica ordine"></iframe>
+    <form id="formsubmit_hidden_form" target="formsubmit_hidden_frame" method="POST" class="hidden"></form>
+
+    <!-- FOOTER CON CONTATTI SEDI -->
+    <footer class="max-w-4xl mx-auto w-full px-4 py-6 mt-8 border-t border-gold/15 text-xs text-sand/80">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="font-serif text-lg font-bold text-cream"><span class="text-gold">E</span>lementi</p>
+                <p class="text-[11px] text-sand/70 mt-0.5">
+                    Email: <a href="mailto:ciao@elementirestaurant.it" class="text-gold hover:underline">ciao@elementirestaurant.it</a>
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 text-[11px]">
+                <a href="tel:3516858588" class="px-3 py-1.5 rounded-full bg-bordeaux border border-gold/25 hover:border-gold transition">
+                    📍 Mugello: <strong class="text-gold">351 6858588</strong>
+                </a>
+                <a href="tel:3313933068" class="px-3 py-1.5 rounded-full bg-bordeaux border border-gold/25 hover:border-gold transition">
+                    📍 Prato: <strong class="text-gold">331 3933068</strong>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGICA APPLICATIVA AUTONOMA -->
+    <script>
+        // ==========================================
+        // 1. DATI PRODOTTI E SEDI UFFICIALI
+        // ==========================================
+        const PANETTONI = [
+            {
+                id: 'tradizionale',
+                name: 'Tradizionale',
+                weight: '750 g',
+                price: 25,
+                badge: 'Classico',
+                description: 'Lievitazione naturale, uvetta sultanina e scorze di agrumi canditi.'
+            },
+            {
+                id: 'cedro_nocciola',
+                name: 'Cedro e Nocciola',
+                weight: '750 g',
+                price: 27,
+                badge: 'Artigianale',
+                description: 'Cedro candito, marzapane alla nocciola e cioccolato fondente.'
+            },
+            {
+                id: 'chocco_lampone',
+                name: 'Chocco e Lampone',
+                weight: '750 g',
+                price: 28,
+                badge: 'Goloso',
+                description: 'Cioccolato bianco e lamponi.'
+            }
+        ];
+
+        const LOCATIONS = {
+            mugello: {
+                name: 'Elementi Mugello',
+                phone: '351 6858588'
+            },
+            prato: {
+                name: 'Elementi Prato',
+                phone: '331 3933068'
+            }
+        };
+
+        // Stato carrello e ultima conferma
+        let cart = {
+            tradizionale: 0,
+            cedro_nocciola: 0,
+            chocco_lampone: 0
+        };
+        let lastConfirmedOrder = null;
+
+        // ==========================================
+        // 2. INIZIALIZZAZIONE PAGINA
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function () {
+            renderCatalog();
+            updateCartSummary();
+        });
+
+        // ==========================================
+        // 3. RENDERING CATALOGO & CARRELLO
+        // ==========================================
+        function renderCatalog() {
+            const container = document.getElementById('catalog-list');
+            if (!container) return;
+
+            container.innerHTML = PANETTONI.map(item => {
+                const qty = cart[item.id] || 0;
+                const isSelected = qty > 0;
+                return `
+                    <article class="card-surface rounded-3xl p-5 transition-all ${isSelected ? 'border-gold shadow-lg' : ''}">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="space-y-1.5 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-serif text-xl font-bold text-cream">${item.name}</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-bold bg-gold/15 text-gold border border-gold/30">
+                                        ${item.badge} • ${item.weight}
+                                    </span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-sand/85 leading-relaxed">
+                                    ${item.description}
+                                </p>
+                            </div>
+
+                            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/10 shrink-0">
+                                <span class="font-serif text-2xl font-bold text-gold">€ ${item.price}</span>
+
+                                <div class="flex items-center gap-2 bg-obsidian rounded-2xl p-1 border border-gold/30">
+                                    <button type="button" onclick="changeQuantity('${item.id}', -1)" aria-label="Rimuovi ${item.name}"
+                                        class="w-9 h-9 rounded-xl flex items-center justify-center text-cream hover:bg-bordeaux font-bold text-lg transition">
+                                        −
+                                    </button>
+                                    <span class="w-8 text-center font-bold text-sm text-cream">${qty}</span>
+                                    <button type="button" onclick="changeQuantity('${item.id}', 1)" aria-label="Aggiungi ${item.name}"
+                                        class="w-9 h-9 rounded-xl flex items-center justify-center gold-btn font-bold text-lg">
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function changeQuantity(id, delta) {
+            const current = cart[id] || 0;
+            const next = Math.max(0, Math.min(20, current + delta));
+            cart[id] = next;
+            renderCatalog();
+            updateCartSummary();
+        }
+
+        function updateCartSummary() {
+            const summaryEl = document.getElementById('cart-items-summary');
+            const totalEl = document.getElementById('cart-total-price');
+            if (!summaryEl || !totalEl) return;
+
+            let total = 0;
+            const lines = [];
+
+            PANETTONI.forEach(item => {
+                const qty = cart[item.id] || 0;
+                if (qty > 0) {
+                    const sub = qty * item.price;
+                    total += sub;
+                    lines.push(`
+                        <div class="flex items-center justify-between text-cream">
+                            <span><strong>${qty}×</strong> ${item.name} <span class="text-sand/60">(750 g)</span></span>
+                            <span class="font-semibold text-gold">€ ${sub}</span>
+                        </div>
+                    `);
+                }
+            });
+
+            if (lines.length === 0) {
+                summaryEl.innerHTML = `<p class="italic text-sand/60">Nessun panettone selezionato. Usa i tasti + accanto ai gusti.</p>`;
+            } else {
+                summaryEl.innerHTML = lines.join('');
+            }
+
+            totalEl.textContent = `€ ${total}`;
+        }
+
+        // ==========================================
+        // 4. CONFERMA PRENOTAZIONE & BOX RIEPILOGO
+        // ==========================================
+        async function submitPanettoneOrder(event) {
+            event.preventDefault();
+
+            const selectedItems = PANETTONI
+                .filter(item => (cart[item.id] || 0) > 0)
+                .map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    weight: item.weight,
+                    unitPrice: item.price,
+                    qty: cart[item.id],
+                    subtotal: cart[item.id] * item.price
+                }));
+
+            if (selectedItems.length === 0) {
+                showToast("Seleziona almeno un panettone prima di confermare.", "error");
+                return;
+            }
+
+            const firstName = document.getElementById('customer-first-name').value.trim();
+            const lastName = document.getElementById('customer-last-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const customerEmail = document.getElementById('customer-email').value.trim();
+            const notes = document.getElementById('customer-notes').value.trim();
+            const locationKey = document.querySelector('input[name="location"]:checked')?.value || 'mugello';
+            const locationObj = LOCATIONS[locationKey] || LOCATIONS.mugello;
+
+            if (!firstName || !lastName || !phone) {
+                showToast("Compila tutti i campi obbligatori.", "error");
+                return;
+            }
+
+            const totalAmount = selectedItems.reduce((acc, it) => acc + it.subtotal, 0);
+            const randomNum = Math.floor(100 + Math.random() * 900);
+            const orderCode = `PAN-${randomNum}`;
+
+            const orderData = {
+                orderCode,
+                firstName,
+                lastName,
+                fullName: `${firstName} ${lastName}`,
+                phone,
+                customerEmail,
+                notes,
+                locationKey,
+                locationName: locationObj.name,
+                locationPhone: locationObj.phone,
+                items: selectedItems,
+                totalAmount,
+                createdAt: new Date().toLocaleString('it-IT')
+            };
+
+            // Salva localmente nello storico browser
+            try {
+                const existing = JSON.parse(localStorage.getItem('elementi_panettoni_orders') || '[]');
+                existing.unshift(orderData);
+                localStorage.setItem('elementi_panettoni_orders', JSON.stringify(existing.slice(0, 30)));
+            } catch (e) {}
+
+            lastConfirmedOrder = orderData;
+
+            // Mostra subito il box di conferma al cliente
+            renderOrderConfirmationBox(orderData);
+
+            // Azzera carrello
+            cart = { tradizionale: 0, cedro_nocciola: 0, chocco_lampone: 0 };
+            renderCatalog();
+            updateCartSummary();
+
+            // Invia email automatica a ciao@elementirestaurant.it
+            await sendOrderEmailNotification(orderData, false);
+
+            showToast(`Prenotazione #${orderData.orderCode} confermata!`, "success");
+            document.getElementById('order-confirmation-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function renderOrderConfirmationBox(order) {
+            const section = document.getElementById('order-confirmation-section');
+            const codeEl = document.getElementById('confirm-order-code');
+            const detailsEl = document.getElementById('confirm-order-details');
+            if (!section || !codeEl || !detailsEl) return;
+
+            codeEl.textContent = `#${order.orderCode}`;
+
+            const itemsHtml = order.items.map(it =>
+                `<li class="flex justify-between gap-2">
+                    <span><strong>${it.qty}×</strong> ${escapeHtml(it.name)} (${it.weight})</span>
+                    <span class="text-gold font-semibold">€ ${it.subtotal}</span>
+                </li>`
+            ).join('');
+
+            detailsEl.innerHTML = `
+                <div class="bg-obsidian/65 rounded-2xl p-4 border border-white/10 space-y-1.5">
+                    <p class="text-[11px] uppercase tracking-wider text-gold font-bold">Cliente & Sede</p>
+                    <p class="text-cream font-semibold">${escapeHtml(order.fullName)}</p>
+                    <p class="text-xs text-sand/85">Tel: ${escapeHtml(order.phone)}</p>
+                    <p class="text-xs text-sand/85 pt-1">
+                        Sede: <strong class="text-cream">${escapeHtml(order.locationName)}</strong> (${escapeHtml(order.locationPhone)})
+                    </p>
+                </div>
+                <div class="bg-obsidian/65 rounded-2xl p-4 border border-white/10 space-y-2">
+                    <p class="text-[11px] uppercase tracking-wider text-gold font-bold">Panettoni Prenotati</p>
+                    <ul class="space-y-1 text-xs text-cream">
+                        ${itemsHtml}
+                    </ul>
+                    <div class="pt-2 border-t border-white/10 flex justify-between items-center font-bold">
+                        <span class="text-xs text-sand">Totale da pagare al ritiro</span>
+                        <span class="font-serif text-lg text-gold">€ ${order.totalAmount}</span>
+                    </div>
+                </div>
+            `;
+
+            section.classList.remove('hidden');
+        }
+
+        function copyConfirmationSummary() {
+            if (!lastConfirmedOrder) return;
+            const o = lastConfirmedOrder;
+            const itemsText = o.items.map(i => `- ${i.qty}x ${i.name} (750g): €${i.subtotal}`).join('\n');
+            const summary = [
+                `PRENOTAZIONE PANETTONI ELEMENTI (#${o.orderCode})`,
+                `Cliente: ${o.fullName} (${o.phone})`,
+                `Sede: ${o.locationName} (${o.locationPhone})`,
+                `Prodotti:\n${itemsText}`,
+                `Totale al ritiro: €${o.totalAmount}`
+            ].join('\n');
+
+            const ta = document.createElement('textarea');
+            ta.value = summary;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast("Riepilogo prenotazione copiato!", "success");
+        }
+
+        function startNewBooking() {
+            document.getElementById('order-confirmation-section').classList.add('hidden');
+            document.getElementById('booking-form').reset();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetToBookingView(e) {
+            if (e) e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 5. INVIO EMAIL AUTOMATICO (FORMSUBMIT)
+        // ==========================================
+        function toggleEmailDiagnostics() {
+            const panel = document.getElementById('email-diagnostics-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function setDiagnosticStatus(msg, isError = false) {
+            const el = document.getElementById('diag-status-text');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `text-[11px] leading-relaxed ${isError ? 'text-amber-300' : 'text-emerald-300'}`;
+        }
+
+        async function sendOrderEmailNotification(orderData, isTest = false) {
+            const enabled = document.getElementById('diag-email-enabled')?.checked ?? true;
+            const recipient = (document.getElementById('diag-recipient-email')?.value || 'ciao@elementirestaurant.it').trim();
+
+            if (!enabled && !isTest) return { ok: false, skipped: true };
+
+            const itemsSummary = orderData.items
+                .map(i => `${i.qty}x ${i.name} (750g) = €${i.subtotal}`)
+                .join(' | ');
+
+            const payload = {
+                _subject: isTest
+                    ? `[TEST] Prenotazione Panettoni Elementi`
+                    : `Nuova Prenotazione Panettone #${orderData.orderCode} - ${orderData.fullName}`,
+                _template: 'table',
+                _captcha: 'false',
+                Codice_Ordine: `#${orderData.orderCode}`,
+                Cliente: orderData.fullName,
+                Telefono: orderData.phone,
+                Email_Cliente: orderData.customerEmail || 'Non inserita',
+                Sede_Ritiro: `${orderData.locationName} (${orderData.locationPhone})`,
+                Panettoni: itemsSummary,
+                Totale_Al_Ritiro: `€ ${orderData.totalAmount}`,
+                Note: orderData.notes || 'Nessuna'
+            };
+
+            // 1. Invio tramite form nascosto su iframe (bypassa blocchi CORS in browser)
+            try {
+                const hiddenForm = document.getElementById('formsubmit_hidden_form');
+                if (hiddenForm) {
+                    hiddenForm.action = `https://formsubmit.co/${encodeURIComponent(recipient)}`;
+                    hiddenForm.innerHTML = '';
+                    Object.entries(payload).forEach(([key, val]) => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = key;
+                        input.value = String(val);
+                        hiddenForm.appendChild(input);
+                    });
+                    hiddenForm.submit();
+                }
+            } catch (e) {}
+
+            // 2. Invio parallelo via fetch AJAX
+            try {
+                const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    setDiagnosticStatus(`Richiesta inviata a ${recipient}. Se è il primo invio, conferma l'email di attivazione FormSubmit nella casella.`);
+                    return { ok: true };
+                } else {
+                    setDiagnosticStatus(`Inoltro inviato tramite modulo a ${recipient}. Verifica attivazione FormSubmit e cartella Spam.`, true);
+                    return { ok: false };
+                }
+            } catch (err) {
+                setDiagnosticStatus(`Inoltro eseguito tramite modulo. In anteprima locale alcuni invii esterni possono essere limitati.`, true);
+                return { ok: false };
+            }
+        }
+
+        async function sendTestEmail() {
+            const sampleOrder = {
+                orderCode: 'TEST-101',
+                fullName: 'Prova Cliente Elementi',
+                phone: '333 0000000',
+                customerEmail: 'prova@elementirestaurant.it',
+                locationName: 'Elementi Mugello',
+                locationPhone: '351 6858588',
+                items: [{ qty: 1, name: 'Tradizionale', weight: '750 g', subtotal: 25 }],
+                totalAmount: 25,
+                notes: 'Test invio automatico'
+            };
+            await sendOrderEmailNotification(sampleOrder, true);
+            showToast("Email di test inoltrata. Controlla ciao@elementirestaurant.it (e Spam).", "info");
+        }
+
+        // ==========================================
+        // 6. UTILITÀ UI
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-bordeaux border-gold text-cream',
+                error: 'bg-red-950/95 border-red-400/70 text-red-100',
+                info: 'bg-obsidian border-gold/60 text-cream'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3600);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
