@@ -244,31 +244,49 @@
                     </button>
                 </form>
 
-                <!-- Pannello Discreto Configurazione / Test Invio Email -->
-                <div class="pt-3 border-t border-white/10">
+                <!-- Pannello Discreto Configurazione / Disponibilità Gusti / Test Invio Email -->
+                <div class="pt-3 border-t border-white/10 space-y-2">
                     <button type="button" onclick="toggleEmailDiagnostics()" class="text-[11px] text-sand/60 hover:text-gold flex items-center gap-1.5 transition">
-                        <span>✉️</span>
-                        <span>Notifiche ordine: <strong class="text-sand/85">ciao@elementirestaurant.it</strong> • Configura / Testa invio</span>
+                        <span>⚙️</span>
+                        <span>Gestione Staff: <strong class="text-sand/85">Disponibilità Gusti & Notifiche Email</strong></span>
                     </button>
 
-                    <div id="email-diagnostics-panel" class="hidden mt-3 p-3.5 rounded-2xl bg-obsidian/90 border border-gold/25 space-y-2.5 text-xs">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-sand/80">Destinatario:</span>
-                            <input type="email" id="diag-recipient-email" value="ciao@elementirestaurant.it"
-                                class="px-2.5 py-1 rounded-lg bg-bordeaux border border-gold/30 text-cream text-xs w-52 focus:outline-none focus:border-gold">
+                    <div id="email-diagnostics-panel" class="hidden mt-3 p-4 rounded-2xl bg-obsidian/95 border border-gold/30 space-y-4 text-xs">
+                        <!-- Controllo Disponibilità Gusti (Terminato / Disponibile) -->
+                        <div class="space-y-2 pb-3 border-b border-white/10">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-gold uppercase tracking-wider text-[11px]">Disponibilità Gusti</span>
+                                <span class="text-[10px] text-sand/60">Clicca per cambiare stato</span>
+                            </div>
+                            <div id="admin-availability-list" class="space-y-1.5">
+                                <!-- Popolato dinamicamente da renderAdminAvailability() -->
+                            </div>
+                            <p class="text-[10px] text-sand/65 leading-relaxed">
+                                Nota: se lo imposti da qui si salva subito su questo browser. Per renderlo terminato per <strong>tutti i clienti online</strong>, imposta <code class="text-gold">soldOut: true</code> nel file su GitHub e premi <em>Commit changes</em>.
+                            </p>
                         </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <label class="flex items-center gap-2 cursor-pointer text-sand/90">
-                                <input type="checkbox" id="diag-email-enabled" checked class="accent-gold">
-                                <span>Invia email automatica ad ogni ordine</span>
-                            </label>
-                            <button type="button" onclick="sendTestEmail()" class="px-3 py-1.5 rounded-lg bg-bordeaux hover:bg-burgundy border border-gold/40 text-gold font-semibold">
-                                Invia email di test
-                            </button>
+
+                        <!-- Configurazione Email -->
+                        <div class="space-y-2.5">
+                            <span class="block font-bold text-gold uppercase tracking-wider text-[11px]">Notifiche Email Ordini</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sand/80">Destinatario:</span>
+                                <input type="email" id="diag-recipient-email" value="ciao@elementirestaurant.it"
+                                    class="px-2.5 py-1 rounded-lg bg-bordeaux border border-gold/30 text-cream text-xs w-52 focus:outline-none focus:border-gold">
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="flex items-center gap-2 cursor-pointer text-sand/90">
+                                    <input type="checkbox" id="diag-email-enabled" checked class="accent-gold">
+                                    <span>Invia email automatica ad ogni ordine</span>
+                                </label>
+                                <button type="button" onclick="sendTestEmail()" class="px-3 py-1.5 rounded-lg bg-bordeaux hover:bg-burgundy border border-gold/40 text-gold font-semibold">
+                                    Invia email di test
+                                </button>
+                            </div>
+                            <p id="diag-status-text" class="text-[11px] text-sand/75 leading-relaxed">
+                                Nota: al primo invio FormSubmit invia una email di attivazione a ciao@elementirestaurant.it (controlla anche Spam).
+                            </p>
                         </div>
-                        <p id="diag-status-text" class="text-[11px] text-sand/75 leading-relaxed">
-                            Nota: al primo invio FormSubmit invia una email di attivazione a ciao@elementirestaurant.it (controlla anche Spam).
-                        </p>
                     </div>
                 </div>
             </section>
@@ -305,6 +323,7 @@
         // ==========================================
         // 1. DATI PRODOTTI E SEDI UFFICIALI
         // ==========================================
+        // IMPOSTA soldOut: true QUI SOTTO SE VUOI SEGNARE UN GUSTO COME TERMINATO PER TUTTI I CLIENTI ONLINE
         const PANETTONI = [
             {
                 id: 'tradizionale',
@@ -312,7 +331,8 @@
                 weight: '750 g',
                 price: 25,
                 badge: 'Classico',
-                description: 'Lievitazione naturale, uvetta sultanina e scorze di agrumi canditi.'
+                description: 'Lievitazione naturale, uvetta sultanina e scorze di agrumi canditi.',
+                soldOut: false
             },
             {
                 id: 'cedro_nocciola',
@@ -320,7 +340,8 @@
                 weight: '750 g',
                 price: 27,
                 badge: 'Artigianale',
-                description: 'Cedro candito, marzapane alla nocciola e cioccolato fondente.'
+                description: 'Cedro candito, marzapane alla nocciola e cioccolato fondente.',
+                soldOut: false
             },
             {
                 id: 'chocco_lampone',
@@ -328,7 +349,8 @@
                 weight: '750 g',
                 price: 28,
                 badge: 'Goloso',
-                description: 'Cioccolato bianco e lamponi.'
+                description: 'Cioccolato bianco e lamponi.',
+                soldOut: false
             }
         ];
 
@@ -355,9 +377,70 @@
         // 2. INIZIALIZZAZIONE PAGINA
         // ==========================================
         document.addEventListener('DOMContentLoaded', function () {
+            loadSavedAvailability();
             renderCatalog();
+            renderAdminAvailability();
             updateCartSummary();
         });
+
+        function loadSavedAvailability() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('elementi_panettoni_soldout') || '{}');
+                PANETTONI.forEach(item => {
+                    if (typeof saved[item.id] === 'boolean') {
+                        item.soldOut = saved[item.id];
+                    }
+                    if (item.soldOut) {
+                        cart[item.id] = 0;
+                    }
+                });
+            } catch (e) {}
+        }
+
+        function togglePanettoneSoldOut(id) {
+            const item = PANETTONI.find(p => p.id === id);
+            if (!item) return;
+
+            item.soldOut = !item.soldOut;
+            if (item.soldOut) {
+                cart[id] = 0;
+            }
+
+            try {
+                const map = {};
+                PANETTONI.forEach(p => { map[p.id] = p.soldOut; });
+                localStorage.setItem('elementi_panettoni_soldout', JSON.stringify(map));
+            } catch (e) {}
+
+            renderCatalog();
+            renderAdminAvailability();
+            updateCartSummary();
+            showToast(
+                item.soldOut
+                    ? `"${item.name}" segnato come TERMINATO.`
+                    : `"${item.name}" tornato DISPONIBILE.`,
+                item.soldOut ? "info" : "success"
+            );
+        }
+
+        function renderAdminAvailability() {
+            const listEl = document.getElementById('admin-availability-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = PANETTONI.map(item => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-bordeaux/70 border border-gold/20">
+                    <span class="font-medium text-cream">${item.name}</span>
+                    <button type="button" onclick="togglePanettoneSoldOut('${item.id}')"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                            item.soldOut
+                                ? 'bg-red-500/20 text-red-300 border border-red-400/50 hover:bg-red-500/30'
+                                : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 hover:bg-emerald-500/30'
+                        }">
+                        ${item.soldOut ? '● Terminato (Riattiva)' : '● Disponibile (Segna Terminato)'}
+                    </button>
+                </div>
+            `).join('');
+        }
 
         // ==========================================
         // 3. RENDERING CATALOGO & CARRELLO
@@ -367,17 +450,30 @@
             if (!container) return;
 
             container.innerHTML = PANETTONI.map(item => {
-                const qty = cart[item.id] || 0;
-                const isSelected = qty > 0;
+                const isSoldOut = Boolean(item.soldOut);
+                const qty = isSoldOut ? 0 : (cart[item.id] || 0);
+                const isSelected = qty > 0 && !isSoldOut;
+
                 return `
-                    <article class="card-surface rounded-3xl p-5 transition-all ${isSelected ? 'border-gold shadow-lg' : ''}">
+                    <article class="card-surface rounded-3xl p-5 transition-all ${
+                        isSoldOut
+                            ? 'opacity-65 border-red-400/35'
+                            : isSelected
+                                ? 'border-gold shadow-lg'
+                                : ''
+                    }">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="space-y-1.5 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="font-serif text-xl font-bold text-cream">${item.name}</h3>
+                                    <h3 class="font-serif text-xl font-bold ${isSoldOut ? 'text-sand/80 line-through decoration-red-400/60' : 'text-cream'}">${item.name}</h3>
                                     <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-bold bg-gold/15 text-gold border border-gold/30">
                                         ${item.badge} • ${item.weight}
                                     </span>
+                                    ${isSoldOut ? `
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-extrabold bg-red-500/25 text-red-200 border border-red-400/50">
+                                            Terminato
+                                        </span>
+                                    ` : ''}
                                 </div>
                                 <p class="text-xs sm:text-sm text-sand/85 leading-relaxed">
                                     ${item.description}
@@ -385,19 +481,25 @@
                             </div>
 
                             <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/10 shrink-0">
-                                <span class="font-serif text-2xl font-bold text-gold">€ ${item.price}</span>
+                                <span class="font-serif text-2xl font-bold ${isSoldOut ? 'text-sand/50' : 'text-gold'}">€ ${item.price}</span>
 
-                                <div class="flex items-center gap-2 bg-obsidian rounded-2xl p-1 border border-gold/30">
-                                    <button type="button" onclick="changeQuantity('${item.id}', -1)" aria-label="Rimuovi ${item.name}"
-                                        class="w-9 h-9 rounded-xl flex items-center justify-center text-cream hover:bg-bordeaux font-bold text-lg transition">
-                                        −
-                                    </button>
-                                    <span class="w-8 text-center font-bold text-sm text-cream">${qty}</span>
-                                    <button type="button" onclick="changeQuantity('${item.id}', 1)" aria-label="Aggiungi ${item.name}"
-                                        class="w-9 h-9 rounded-xl flex items-center justify-center gold-btn font-bold text-lg">
-                                        +
-                                    </button>
-                                </div>
+                                ${isSoldOut ? `
+                                    <div class="px-3.5 py-2 rounded-2xl bg-obsidian/90 border border-red-400/35 text-xs font-bold uppercase tracking-wider text-red-300">
+                                        Esaurito
+                                    </div>
+                                ` : `
+                                    <div class="flex items-center gap-2 bg-obsidian rounded-2xl p-1 border border-gold/30">
+                                        <button type="button" onclick="changeQuantity('${item.id}', -1)" aria-label="Rimuovi ${item.name}"
+                                            class="w-9 h-9 rounded-xl flex items-center justify-center text-cream hover:bg-bordeaux font-bold text-lg transition">
+                                            −
+                                        </button>
+                                        <span class="w-8 text-center font-bold text-sm text-cream">${qty}</span>
+                                        <button type="button" onclick="changeQuantity('${item.id}', 1)" aria-label="Aggiungi ${item.name}"
+                                            class="w-9 h-9 rounded-xl flex items-center justify-center gold-btn font-bold text-lg">
+                                            +
+                                        </button>
+                                    </div>
+                                `}
                             </div>
                         </div>
                     </article>
@@ -406,6 +508,11 @@
         }
 
         function changeQuantity(id, delta) {
+            const item = PANETTONI.find(p => p.id === id);
+            if (item && item.soldOut) {
+                showToast(`"${item.name}" è terminato.`, "error");
+                return;
+            }
             const current = cart[id] || 0;
             const next = Math.max(0, Math.min(20, current + delta));
             cart[id] = next;
